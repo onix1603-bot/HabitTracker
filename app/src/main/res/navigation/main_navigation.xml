@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_navigation"
     app:startDestination="@id/loginFragment">
 
@@ -8,8 +9,7 @@
         android:id="@+id/loginFragment"
         android:name="com.ubaya.habittracker.view.LoginFragment"
         android:label="Login"
-        tools:layout="@layout/fragment_login"
-        xmlns:tools="http://schemas.android.com/tools">
+        tools:layout="@layout/fragment_login">
         <action
             android:id="@+id/actionDashboardFragment"
             app:destination="@id/dashboardFragment"
@@ -21,17 +21,24 @@
         android:id="@+id/dashboardFragment"
         android:name="com.ubaya.habittracker.view.DashboardFragment"
         android:label="Habit Tracker"
-        tools:layout="@layout/fragment_dashboard"
-        xmlns:tools="http://schemas.android.com/tools">
+        tools:layout="@layout/fragment_dashboard">
         <action
             android:id="@+id/actionNewHabitFragment"
             app:destination="@id/newHabitFragment" />
+        <action
+            android:id="@+id/actionEditHabitFragment"
+            app:destination="@id/editHabitFragment" />
     </fragment>
 
     <fragment
         android:id="@+id/newHabitFragment"
         android:name="com.ubaya.habittracker.view.NewHabitFragment"
         android:label="Create New Habit"
-        tools:layout="@layout/fragment_new_habit"
-        xmlns:tools="http://schemas.android.com/tools" />
+        tools:layout="@layout/fragment_new_habit" />
+
+    <fragment
+        android:id="@+id/editHabitFragment"
+        android:name="com.ubaya.habittracker.view.EditHabitFragment"
+        android:label="Update Habit"
+        tools:layout="@layout/fragment_edit_habit" />
 </navigation>

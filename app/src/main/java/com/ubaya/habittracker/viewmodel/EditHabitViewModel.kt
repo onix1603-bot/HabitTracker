@@ -1,0 +1,39 @@
+package com.ubaya.habittracker.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.MutableLiveData
+import com.ubaya.habittracker.model.Habit
+import com.ubaya.habittracker.util.buildDb
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
+
+class EditHabitViewModel(application: Application) : AndroidViewModel(application), CoroutineScope {
+    private val job = Job()
+    override val coroutineContext: CoroutineContext
+        get() = job + Dispatchers.IO
+
+    val habitLD = MutableLiveData<Habit>()
+    val savedLD = MutableLiveData<Boolean>()
+
+    fun fetch(uuid: Int) {
+        launch {
+            val db = buildDb(getApplication<Application>())
+            val habit = db.habitDao().select(uuid)
+            if (habit != null) {
+                habitLD.postValue(habit)
+            }
+        }
+    }
+
+    fun update(habit: Habit) {
+        launch {
+            val db = buildDb(getApplication<Application>())
+            db.habitDao().update(habit)
+            savedLD.postValue(true)
+        }
+    }
+}
