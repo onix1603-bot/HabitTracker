@@ -1,9 +1,10 @@
 package com.ubaya.habittracker.view
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
+import androidx.navigation.Navigation
 import androidx.recyclerview.widget.RecyclerView
 import com.ubaya.habittracker.R
 import com.ubaya.habittracker.databinding.ItemHabitBinding
@@ -13,7 +14,7 @@ class HabitListAdapter(
     private val habitList: ArrayList<Habit>,
     private val onPlus: (Habit) -> Unit,
     private val onMinus: (Habit) -> Unit
-) : RecyclerView.Adapter<HabitListAdapter.HabitViewHolder>() {
+) : RecyclerView.Adapter<HabitListAdapter.HabitViewHolder>(), HabitCardListener {
 
     class HabitViewHolder(var binding: ItemHabitBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -25,48 +26,29 @@ class HabitListAdapter(
     override fun getItemCount(): Int = habitList.size
 
     override fun onBindViewHolder(holder: HabitViewHolder, position: Int) {
-        val habit = habitList[position]
-        val done = habit.isCompleted()
-        val ctx = holder.binding.root.context
-        val green = ContextCompat.getColor(ctx, R.color.habit_green)
 
-        with(holder.binding) {
-            imgIcon.setImageResource(HabitIcons.getResId(habit.iconName))
-            txtName.text = habit.name
-            txtDesc.text = habit.description
-            txtProgress.text = "${habit.progress} / ${habit.goal} ${habit.unit}"
-
-            progressBar.max = habit.goal
-            progressBar.progress = habit.progress
-
-            imgDone.visibility = if (done) View.VISIBLE else View.GONE
-
-            if (done) {
-                txtStatus.text = "Completed"
-                txtStatus.setBackgroundResource(R.drawable.bg_status_completed)
-                txtStatus.setTextColor(ContextCompat.getColor(ctx, android.R.color.white))
-                progressBar.setIndicatorColor(green)
-                cardHabit.strokeWidth = (3 * ctx.resources.displayMetrics.density).toInt()
-            } else {
-                txtStatus.text = "In Progress"
-                txtStatus.setBackgroundResource(R.drawable.bg_status_progress)
-                txtStatus.setTextColor(ContextCompat.getColor(ctx, R.color.habit_text_grey))
-                progressBar.setIndicatorColor(ContextCompat.getColor(ctx, R.color.habit_purple))
-                cardHabit.strokeWidth = 0
-            }
-
-
-            btnPlus.isEnabled = !done
-            btnMinus.isEnabled = !done && habit.progress > 0
-
-            btnPlus.setOnClickListener { onPlus(habit) }
-            btnMinus.setOnClickListener { onMinus(habit) }
-        }
+        holder.binding.habit = habitList[position]
+        holder.binding.listener = this
+        holder.binding.executePendingBindings()
     }
 
-    fun updateHabitList(newList: ArrayList<Habit>) {
+    fun updateHabitList(newList: List<Habit>) {
         habitList.clear()
         habitList.addAll(newList)
         notifyDataSetChanged()
+    }
+
+    override fun onPlusClick(v: View, habit: Habit) {
+        onPlus(habit)
+    }
+
+    override fun onMinusClick(v: View, habit: Habit) {
+        onMinus(habit)
+    }
+
+    override fun onTitleClick(v: View, habit: Habit) {
+        val bundle = Bundle()
+        bundle.putInt("uuid", habit.uuid)
+        Navigation.findNavController(v).navigate(R.id.actionEditHabitFragment, bundle)
     }
 }

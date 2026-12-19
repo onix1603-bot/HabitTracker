@@ -31,8 +31,8 @@ class DashboardFragment : Fragment() {
 
         habitAdapter = HabitListAdapter(
             arrayListOf(),
-            onPlus = { viewModel.changeProgress(it.id, +1) },
-            onMinus = { viewModel.changeProgress(it.id, -1) }
+            { habit -> viewModel.increase(habit) },
+            { habit -> viewModel.decrease(habit) }
         )
         binding.recViewHabit.layoutManager = LinearLayoutManager(context)
         binding.recViewHabit.adapter = habitAdapter
@@ -42,6 +42,7 @@ class DashboardFragment : Fragment() {
         }
 
         observeViewModel()
+        // dibaca dari database (Room) setiap dashboard ditampilkan
         viewModel.refresh()
     }
 
