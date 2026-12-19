@@ -2,6 +2,7 @@ package com.ubaya.habittracker.view
 
 import com.ubaya.habittracker.R
 
+
 object HabitIcons {
     val names = listOf("Fitness", "Water", "Reading", "Health", "Sleep", "Walking")
 

@@ -23,6 +23,7 @@ class MainActivity : AppCompatActivity() {
         navController = (supportFragmentManager
             .findFragmentById(R.id.fragmentHost) as NavHostFragment).navController
 
+        // Login & Dashboard = top level (tidak menampilkan tombol back)
         appBarConfiguration = AppBarConfiguration(
             setOf(R.id.loginFragment, R.id.dashboardFragment)
         )
