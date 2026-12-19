@@ -7,9 +7,11 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.ubaya.habittracker.databinding.FragmentNewHabitBinding
+import com.ubaya.habittracker.model.Habit
 import com.ubaya.habittracker.viewmodel.NewHabitViewModel
 
 class NewHabitFragment : Fragment() {
@@ -36,6 +38,7 @@ class NewHabitFragment : Fragment() {
         }
 
         binding.btnCreate.setOnClickListener { submit() }
+        observeViewModel()
     }
 
     private fun submit() {
@@ -54,8 +57,15 @@ class NewHabitFragment : Fragment() {
 
         if (!valid) return
 
-        viewModel.addHabit(name, desc, goal!!, unit, icon)
-        Toast.makeText(requireContext(), "Habit created", Toast.LENGTH_SHORT).show()
-        findNavController().popBackStack()   // kembali ke dashboard
+        viewModel.addHabit(Habit(name, desc, goal!!, unit, icon, 0))
+    }
+
+    private fun observeViewModel() {
+        viewModel.savedLD.observe(viewLifecycleOwner, Observer { saved ->
+            if (saved) {
+                Toast.makeText(requireContext(), "Habit created", Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()   // kembali ke dashboard
+            }
+        })
     }
 }
