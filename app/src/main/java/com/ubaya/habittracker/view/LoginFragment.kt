@@ -28,22 +28,41 @@ class LoginFragment : Fragment() {
         viewModel = ViewModelProvider(this)[LoginViewModel::class.java]
 
         binding.btnLogin.setOnClickListener {
-            viewModel.login(
-                binding.editUsername.text.toString(),
-                binding.editPassword.text.toString()
-            )
+            val username = binding.editUsername.text.toString().trim()
+            val password = binding.editPassword.text.toString()
+            if (username.isEmpty() || password.isEmpty()) {
+                binding.txtLoginError.text = "Username and password are required"
+                binding.txtLoginError.visibility = View.VISIBLE
+            } else {
+                viewModel.login(username, password)
+            }
         }
+
         observeViewModel()
+
+        viewModel.checkSession()
     }
 
     private fun observeViewModel() {
+        viewModel.sessionLD.observe(viewLifecycleOwner, Observer { hasSession ->
+            if (hasSession) {
+                goToDashboard()
+            } else {
+                binding.cardLogin.visibility = View.VISIBLE
+            }
+        })
+
         viewModel.loginResultLD.observe(viewLifecycleOwner, Observer { success ->
             if (success) {
-                binding.txtLoginError.visibility = View.GONE
-                findNavController().navigate(R.id.actionDashboardFragment)
+                goToDashboard()
             } else {
+                binding.txtLoginError.text = "Invalid username or password"
                 binding.txtLoginError.visibility = View.VISIBLE
             }
         })
+    }
+
+    private fun goToDashboard() {
+        findNavController().navigate(R.id.actionDashboardFragment)
     }
 }
